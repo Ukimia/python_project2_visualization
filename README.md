@@ -1,87 +1,157 @@
-# Project 2 · Classifier visualization
+# Iris 数据集分类结果可视化
 
-Use Matplotlib to show what fitted classifiers predict on the Iris dataset. The supplied `main.py` prepares the data, fits the models and calls the plotting functions. Complete the four required functions in `tasks.py`, then add an explained extension of your choice.
+## 1. 项目简介
 
-The four task links below open the original pages from the lecture. Iris is included with scikit-learn.
+本项目是深圳大学《Python程序设计》课程的实验项目，主要使用 NumPy、Matplotlib 和 Scikit-learn，对 Iris（鸢尾花）数据集进行分类及结果可视化。
 
-| Section | Lecture pages                                  |
-| --- |------------------------------------------------|
-| Task #1 · Compare classifiers | 15–21                                          |
-| Task #2 · Draw a 3D boundary | 22–24                                          |
-| Task #3 · Draw 3D probabilities | 25; page 26 shows an optional overlay          |
-| Task #4 · Explain an extension | 27–29; page 26 gives another extension example |
-| Checks and submission | 30                                             |
+项目使用逻辑回归（Logistic Regression）和随机森林（Random Forest）两种分类模型，通过二维决策区域、分类概率分布、三维决策平面和学习过程动画等方式展示模型的分类结果。
 
-## Run the starter
+项目共完成四项主要任务：
 
-Open a terminal in `project2-visualization-student`, then run:
+- Task 1：二维决策区域与分类概率可视化
+- Task 2：三维分类决策平面
+- Task 3：三维分类概率可视化
+- Task 4：模型学习过程动画
+
+## 2. 实验环境
+
+| 项目 | 版本 |
+|---|---|
+| 操作系统 | Windows 11 |
+| Python | 3.13.6 |
+| NumPy | 2.3.5 |
+| Matplotlib | 3.10.8 |
+| Scikit-learn | 1.8.0 |
+
+## 3. 项目结构
+
+```text
+python_project2_visualization/
+│
+├── main.py
+├── tasks.py
+├── requirements.txt
+├── README.md
+│
+├── data/
+│   ├── learning_states.npz
+│   └── accuracy_history.csv
+│
+└── outputs/
+    ├── logistic_regions.png
+    ├── logistic_probabilities.png
+    ├── forest_regions.png
+    ├── forest_probabilities.png
+    ├── boundary_3d.png
+    ├── probability_3d.png
+    └── learning_animation.gif
+```
+
+其中，main.py 负责数据加载、模型训练及各项任务的调用；tasks.py 实现主要绘图功能；data 文件夹保存学习过程所需的模型参数；outputs 文件夹用于保存实验生成的图片和动画。
+
+## 4. 安装与运行
+
+### 4.1 安装依赖
+
+在项目根目录打开终端，执行：
 
 ```bash
 python -m pip install -r requirements.txt
-python main.py
 ```
 
-The starter loads Iris through scikit-learn and runs the supplied model pipeline. It reports six unfinished plotting calls and produces no completed assignment figures yet. Task #1 calls each of its two plotting functions for two classifiers, so four required functions produce six calls.
+### 4.2 运行项目
 
-After implementing the required functions, run:
+执行以下命令：
 
 ```bash
 python main.py --completed
 ```
 
-This flag fails if a required plotting call still raises `NotImplementedError`. Inspect the generated figures yourself. Check the axes, colors and explanations against the figures after running it.
+程序将加载 Iris 数据集，完成模型训练、分类结果计算及相应的可视化任务。
 
-## Task #1
+实验所需的学习状态数据应提前放置在 data 文件夹中。
 
-Compare **at least two classifiers** for three species using two features. The starter supplies logistic regression and random forest. Keep the same training/validation split, feature coordinates and plotting limits when comparing them.
+## 5. 实验任务与实现
 
-The inputs are petal length `x₃` and petal width `x₄`, in centimeters. `X[:, 0]` contains petal length and `X[:, 1]` contains petal width. The supplied stratified split uses 105 training rows and 45 validation rows. The scaler is fitted to the training rows and reused for validation and probe coordinates.
+### Task 1：二维决策区域与分类概率可视化
 
-Complete these functions in `tasks.py`.
+选取 Iris 数据集中的花瓣长度（Petal Length）和花瓣宽度（Petal Width）作为输入特征，将数据划分为训练集和验证集，其中验证集占30%。
 
-- `plot_regions(ax, xx, yy, region, X, y)` draws the predicted class regions and the observed flowers.
-- `plot_probabilities(axes, xx, yy, probabilities, class_names)` draws one probability panel per species, with a common 0–1 scale and meaningful colorbars.
+分别训练逻辑回归和随机森林模型，并计算验证集准确率。
 
-With the supplied pair of classifiers, the outputs are `outputs/logistic_regions.png`, `outputs/logistic_probabilities.png`, `outputs/forest_regions.png` and `outputs/forest_probabilities.png`. Compare both the visible prediction patterns and the validation results. Match probability columns to species using the model's class order.
+使用 Matplotlib 绘制两种模型的二维决策区域图，以及三个类别各自的分类概率分布图。
 
-[Lecture · slides 15–21](task-sources/Task-1.pdf) · [Open tasks.py](tasks.py)
+生成文件：
 
-## Task #2
+- logistic_regions.png
+- forest_regions.png
+- logistic_probabilities.png
+- forest_probabilities.png
 
-Draw a 3D view of the binary classifier's decision boundary. Complete `plot_boundary_3d(ax, model, X, y)` with the observed flowers and the plane where `P(virginica) = 0.5`.
+### Task 2：三维分类决策平面
 
-The feature order is sepal width `x₂`, petal length `x₃`, then petal width `x₄`, all in centimeters. The supplied binary model uses versicolor and virginica and is fitted to all 100 non-setosa flowers in raw units. Explain its geometry with these same three feature axes. Describe these outputs as views of the fitted model’s geometry.
+选取 Versicolor 和 Virginica 两个类别，使用萼片宽度（Sepal Width）、花瓣长度和花瓣宽度三个特征训练二分类逻辑回归模型。
 
-The output is `outputs/boundary_3d.png`.
+根据模型权重和偏置计算决策边界，并使用三维图形展示两个类别的样本分布及分类平面。
 
-[Lecture · slides 22–24](task-sources/Task-2.pdf) · [Open tasks.py](tasks.py)
+生成文件：
 
-## Task #3
+- boundary_3d.png
 
-Show how the same binary classifier's probability changes throughout the three-feature space. Complete `plot_probability_3d(ax, model, X, y)`.
+### Task 3：三维分类概率可视化
 
-A colored 3D probe grid is one valid approach. Color each probe by a named species probability, label all three feature axes and use a fixed 0–1 probability scale. Probability slices may accompany the required 3D view. The binary model's `classes_` is `[1, 2]`, corresponding to versicolor and virginica, so read its probability columns in that order.
+使用 Task 2 中训练的二分类模型，在三个特征构成的三维空间中生成预测网格。
 
-The output is `outputs/probability_3d.png`. Page 26 demonstrates an optional overlay combining the decision plane and probability probes.
+通过 predict_proba() 计算各网格位置属于 Virginica 类别的概率，并使用颜色映射展示概率变化。
 
-[Lecture · slide 25](task-sources/Task-3.pdf) · [Open tasks.py](tasks.py) · [Read the supplied model and data pipeline](main.py)
+生成文件：
 
-## Task #4
+- probability_3d.png
 
-Add an explained extension that helps the reader answer a question about the classifier. Examples include combining the 3D boundary and probability view, or replaying saved classifier states as an animation.
+### Task 4：模型学习过程动画
 
-`draw_frame(ax, state, grid, shape, X, y)` is an optional hook for a saved-state extension. Choose the functions and output filenames appropriate to your own extension. Include its output and explain what you implemented and what it makes visible.
+读取 data 文件夹中保存的模型权重和偏置参数，按照不同训练阶段计算分类结果。
 
-Include your extension output alongside the six core figures and identify your contribution in the report.
+通过 Matplotlib 的 FuncAnimation() 生成连续图像帧，展示训练过程中二维分类区域的变化，并使用 PillowWriter 保存为 GIF 动画。
 
-For a saved-state replay, use the [saved weights and biases](data/learning_states.npz) and [accuracy history](data/learning_history.csv). Each of the 301 rows in the history records one epoch. At epoch `e`, `weights[e]` has shape `(2, 3)` and `biases[e]` has shape `(3,)`. The states take standardized petal measurements in the order `[petal length, petal width]`. Use the scaler fitted on the supplied training split.
+生成文件：
 
-[Lecture · slides 27–29](task-sources/Task-4.pdf) · [Open tasks.py](tasks.py)
+- learning_animation.gif
 
-## Report and submission
+## 6. 实验结果
 
-Submit your implementation (upload a whole project to GitHub), the figures for Tasks #1–3 (shown in report), the output for Task #4 and a report connecting your explanations to those figures.
+### 6.1 模型准确率
 
-A strong report (<=8 pages) explains the axes, units and colors, states the evaluation setup, compares the classifiers, discusses an overlap or error, explains the 3D views and identifies the student's contribution. A synthetic probe is a chosen model input. The 3D model uses all 100 binary samples for fitting, while the 2D comparison evaluates the held-out 45 flowers.
+两种模型在验证集上的分类准确率如下：
 
-Assessment remains **code 30 + report 70**.
+| 模型 | 验证集准确率 |
+|---|---:|
+| 逻辑回归 | 0.9111 |
+| 随机森林 | 0.9556 |
+
+在本次实验的数据划分和参数设置下，随机森林的验证集准确率比逻辑回归高约4.45个百分点。
+
+### 6.2 可视化结果
+
+Task 1 展示了两种模型在二维特征空间中的分类区域及预测概率。
+
+Task 2 和 Task 3 从三维角度展示了二分类模型的决策边界和概率变化。
+
+Task 4 通过动画展示了模型在不同训练阶段的分类区域变化。
+
+所有实验图片和动画均保存在 outputs 文件夹中。
+
+## 7. 实验分析
+
+逻辑回归通过线性决策边界完成分类，其二维分类区域相对平滑；随机森林通过多棵决策树进行预测，形成的决策区域具有较明显的阶梯状特征。
+
+在本次实验中，随机森林取得了更高的验证集准确率，但这一结果仅反映当前数据划分和模型参数下的表现。
+
+三维可视化进一步展示了两个类别在不同特征组合下的分布情况。概率图则反映了模型在不同位置的预测置信程度，为观察类别交界区域提供了另一种方式。
+
+## 8. 实验说明
+
+本项目基于课程提供的实验框架完成，并在此基础上实现和调试相关绘图函数及学习过程动画。
+
+实验过程中使用 AI 工具辅助理解代码、分析报错和检查实现结果，最终结果以实际运行程序生成的输出为准。
+
